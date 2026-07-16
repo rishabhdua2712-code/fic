@@ -1,0 +1,965 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Company Selection Score (CSS) Dashboard</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts (Inter) -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- FontAwesome Icons -->
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <!-- Chart.js CDN -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    },
+                    colors: {
+                        slate: {
+                            950: '#0b1329',
+                            900: '#111c44',
+                            800: '#1b254b',
+                            700: '#2b3674',
+                            600: '#4318FF',
+                        },
+                        brand: {
+                            gold: '#FFD700',
+                            emerald: '#10B981',
+                            indigo: '#6366F1',
+                            crimson: '#EF4444',
+                            sky: '#06B6D4'
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #0b1329;
+            color: #f8fafc;
+        }
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #0b1329;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #2b3674;
+            border-radius: 10px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #4318FF;
+        }
+        .glow-green {
+            box-shadow: 0 0 15px rgba(16, 185, 129, 0.2);
+        }
+        .glow-indigo {
+            box-shadow: 0 0 15px rgba(99, 102, 241, 0.2);
+        }
+    </style>
+</head>
+<body class="min-h-screen pb-12 transition-colors duration-300">
+    <!-- Top Premium Navigation bar -->
+    <nav class="border-b border-slate-800 bg-slate-950/80 backdrop-blur-md sticky top-0 z-50 px-4 lg:px-8 py-3">
+        <div class="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-4">
+            <div class="flex items-center gap-3">
+                <div class="bg-gradient-to-tr from-brand-indigo to-brand-emerald p-2 rounded-xl text-white shadow-lg shadow-indigo-500/10">
+                    <i class="fa-solid fa-chart-line text-xl"></i>
+                </div>
+                <div>
+                    <h1 class="text-lg lg:text-xl font-bold tracking-tight bg-gradient-to-r from-white via-slate-200 to-brand-indigo bg-clip-text text-transparent">
+                        FIC Intelligence Hub
+                    </h1>
+                    <p class="text-xs text-slate-400 font-medium tracking-wider uppercase">Finance & Investment Cell</p>
+                </div>
+            </div>
+            
+            <div class="flex items-center gap-3 w-full sm:w-auto justify-end">
+                <div class="bg-slate-900/90 border border-slate-800 rounded-lg px-3 py-1.5 text-xs text-slate-300 font-medium flex items-center gap-2 shadow-inner">
+                    <span class="inline-block w-2.5 h-2.5 rounded-full bg-brand-emerald animate-pulse"></span>
+                    <span>Review Window: <strong>6 July – 10 July 2026</strong></span>
+                </div>
+                <button id="themeToggle" class="p-2 rounded-lg bg-slate-900 border border-slate-800 text-slate-300 hover:text-white transition-all hover:border-slate-700" title="Toggle Theme">
+                    <i class="fa-solid fa-moon"></i>
+                </button>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Workspace Container -->
+    <main class="max-w-7xl mx-auto px-4 lg:px-8 mt-6">
+        
+        <!-- Market Backdrop & Timeline Widget -->
+        <section class="bg-gradient-to-r from-slate-950 to-slate-900 border border-slate-800 rounded-2xl p-6 mb-8 relative overflow-hidden shadow-2xl">
+            <div class="absolute top-0 right-0 w-96 h-96 bg-brand-indigo/5 rounded-full blur-3xl pointer-events-none"></div>
+            <div class="absolute bottom-0 left-0 w-64 h-64 bg-brand-emerald/5 rounded-full blur-3xl pointer-events-none"></div>
+            
+            <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-6 relative z-10">
+                <div class="lg:w-1/3">
+                    <span class="text-xs font-bold text-brand-emerald bg-brand-emerald/10 px-2.5 py-1 rounded-full uppercase tracking-wider mb-3 inline-block">Market Backdrop</span>
+                    <h2 class="text-2xl font-extrabold text-white mb-2 tracking-tight">Volatility & Geopolitical Shocks</h2>
+                    <p class="text-slate-400 text-sm leading-relaxed">
+                        One of the most volatile weeks of the year. Nifty 50 surged early, took a sharp geopolitical hit mid-week on US-Iran tensions and rising crude prices, then engineered a stellar recovery driven by IT sector earnings.
+                    </p>
+                </div>
+
+                <!-- Timeline Visualizer -->
+                <div class="lg:w-2/3 grid grid-cols-1 md:grid-cols-4 gap-4 w-full">
+                    <!-- Day 1 -->
+                    <div class="bg-slate-900/60 border border-slate-800/80 p-3.5 rounded-xl transition-all hover:border-brand-indigo/30">
+                        <div class="flex items-center justify-between mb-2">
+                            <span class="text-xs font-semibold text-slate-400">Mon, 6 July</span>
+                            <span class="text-xs font-bold text-brand-emerald bg-brand-emerald/10 px-2 py-0.5 rounded-md"><i class="fa-solid fa-caret-up mr-1"></i>+0.39%</span>
+                        </div>
+                        <h4 class="text-xs font-bold text-white mb-1">Strong Breakout</h4>
+                        <p class="text-[11px] text-slate-400 leading-snug">Nifty opens strong. Tata Steel announces ₹20K Cr capex plan; HDFC Bank records business update.</p>
+                    </div>
+                    <!-- Day 2 -->
+                    <div class="bg-slate-900/60 border border-slate-800/80 p-3.5 rounded-xl transition-all hover:border-brand-indigo/30">
+                        <div class="flex items-center justify-between mb-2">
+                            <span class="text-xs font-semibold text-slate-400">Tue-Wed, 7-8 July</span>
+                            <span class="text-xs font-bold text-brand-crimson bg-brand-crimson/10 px-2 py-0.5 rounded-md"><i class="fa-solid fa-caret-down mr-1"></i>-2.12%</span>
+                        </div>
+                        <h4 class="text-xs font-bold text-white mb-1">Geopolitical Shock</h4>
+                        <p class="text-[11px] text-slate-400 leading-snug">US-Iran tensions spike Brent crude to ~6%. Nifty dives, wiping out ₹9 Lakh Cr in market cap.</p>
+                    </div>
+                    <!-- Day 3 -->
+                    <div class="bg-slate-900/60 border border-slate-800/80 p-3.5 rounded-xl transition-all hover:border-brand-indigo/30">
+                        <div class="flex items-center justify-between mb-2">
+                            <span class="text-xs font-semibold text-slate-400">Thu, 9 July</span>
+                            <span class="text-xs font-bold text-brand-indigo bg-brand-indigo/10 px-2 py-0.5 rounded-md"><i class="fa-solid fa-bell mr-1"></i>Earnings</span>
+                        </div>
+                        <h4 class="text-xs font-bold text-white mb-1">TCS Earnings Beat</h4>
+                        <p class="text-[11px] text-slate-400 leading-snug">TCS reports blockbuster Q1 FY27 results (₹72,275 Cr revenue), announcing a robust ₹12 interim dividend.</p>
+                    </div>
+                    <!-- Day 4 -->
+                    <div class="bg-slate-900/60 border border-slate-800/80 p-3.5 rounded-xl transition-all hover:border-brand-indigo/30">
+                        <div class="flex items-center justify-between mb-2">
+                            <span class="text-xs font-semibold text-slate-400">Fri, 10 July</span>
+                            <span class="text-xs font-bold text-brand-emerald bg-brand-emerald/10 px-2 py-0.5 rounded-md">Recovered</span>
+                        </div>
+                        <h4 class="text-xs font-bold text-white mb-1">Benchmark Rebound</h4>
+                        <p class="text-[11px] text-slate-400 leading-snug">TCS jumps ~4% intraday, leading a widespread Nifty recovery to close the week down just 0.26% at 24,207.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- interactive Section: CSS Simulator & Weights Configuration -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 mb-8">
+            
+            <!-- Left Side: Interactive Weight Configuration Engine -->
+            <div class="lg:col-span-4 bg-slate-950 border border-slate-800 rounded-2xl p-6 shadow-xl flex flex-col justify-between">
+                <div>
+                    <div class="flex items-center justify-between mb-4">
+                        <div class="flex items-center gap-2">
+                            <i class="fa-solid fa-sliders text-brand-indigo text-lg"></i>
+                            <h3 class="text-lg font-bold text-white">CSS Weight Tuner</h3>
+                        </div>
+                        <button id="resetWeightsBtn" class="text-xs text-slate-400 hover:text-white flex items-center gap-1 transition-colors">
+                            <i class="fa-solid fa-rotate-left"></i> Reset Defaults
+                        </button>
+                    </div>
+                    <p class="text-slate-400 text-xs mb-6 leading-relaxed">
+                        Adjust weights to simulate alternative market environments. The CSS model automatically normalizes weights to total <span class="font-bold text-brand-emerald">100%</span> and computes real-time stock rankings.
+                    </p>
+
+                    <!-- Sliders Stack -->
+                    <div class="space-y-4" id="slidersContainer">
+                        <!-- Market Relevance Slider -->
+                        <div class="space-y-1.5">
+                            <div class="flex justify-between text-xs font-medium">
+                                <span class="text-slate-300">Market Relevance (MR)</span>
+                                <span class="text-brand-indigo font-bold" id="label-relevance">20%</span>
+                            </div>
+                            <input type="range" id="slider-relevance" min="0" max="50" value="20" class="w-full h-1.5 bg-slate-800 rounded-lg appearance-none cursor-pointer accent-indigo-500">
+                        </div>
+
+                        <!-- Educational Value Slider -->
+                        <div class="space-y-1.5">
+                            <div class="flex justify-between text-xs font-medium">
+                                <span class="text-slate-300">Educational Value (EV)</span>
+                                <span class="text-brand-indigo font-bold" id="label-education">25%</span>
+                            </div>
+                            <input type="range" id="slider-education" min="0" max="50" value="25" class="w-full h-1.5 bg-slate-800 rounded-lg appearance-none cursor-pointer accent-indigo-500">
+                        </div>
+
+                        <!-- Financial Strength Slider -->
+                        <div class="space-y-1.5">
+                            <div class="flex justify-between text-xs font-medium">
+                                <span class="text-slate-300">Financial Strength (FS)</span>
+                                <span class="text-brand-indigo font-bold" id="label-strength">15%</span>
+                            </div>
+                            <input type="range" id="slider-strength" min="0" max="50" value="15" class="w-full h-1.5 bg-slate-800 rounded-lg appearance-none cursor-pointer accent-indigo-500">
+                        </div>
+
+                        <!-- Weekly Stock Performance Slider -->
+                        <div class="space-y-1.5">
+                            <div class="flex justify-between text-xs font-medium">
+                                <span class="text-slate-300">Weekly Performance (WP)</span>
+                                <span class="text-brand-indigo font-bold" id="label-performance">15%</span>
+                            </div>
+                            <input type="range" id="slider-performance" min="0" max="50" value="15" class="w-full h-1.5 bg-slate-800 rounded-lg appearance-none cursor-pointer accent-indigo-500">
+                        </div>
+
+                        <!-- Public Info Availability Slider -->
+                        <div class="space-y-1.5">
+                            <div class="flex justify-between text-xs font-medium">
+                                <span class="text-slate-300">Public Info Availability (PI)</span>
+                                <span class="text-brand-indigo font-bold" id="label-info">15%</span>
+                            </div>
+                            <input type="range" id="slider-info" min="0" max="50" value="15" class="w-full h-1.5 bg-slate-800 rounded-lg appearance-none cursor-pointer accent-indigo-500">
+                        </div>
+
+                        <!-- Sector Rotation Slider -->
+                        <div class="space-y-1.5">
+                            <div class="flex justify-between text-xs font-medium">
+                                <span class="text-slate-300">Sector Rotation (SR)</span>
+                                <span class="text-brand-indigo font-bold" id="label-rotation">10%</span>
+                            </div>
+                            <input type="range" id="slider-rotation" min="0" max="50" value="10" class="w-full h-1.5 bg-slate-800 rounded-lg appearance-none cursor-pointer accent-indigo-500">
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Live Status / Guardrail Indicator -->
+                <div class="mt-6 pt-4 border-t border-slate-800">
+                    <div class="flex items-center justify-between p-3 rounded-xl bg-slate-900/60 border border-slate-800" id="weightStatusCard">
+                        <div class="flex items-center gap-2">
+                            <i class="fa-solid fa-circle-check text-brand-emerald text-sm" id="weightStatusIcon"></i>
+                            <span class="text-xs font-bold text-slate-300" id="weightStatusText">Weights Auto-Balanced</span>
+                        </div>
+                        <span class="text-xs font-extrabold bg-slate-800 text-white px-2 py-0.5 rounded" id="weightsTotalLabel">100 / 100</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Right Side: Leaderboard Table and Dynamic Analytics Graph -->
+            <div class="lg:col-span-8 flex flex-col gap-6">
+                <!-- Leaderboard Table -->
+                <div class="bg-slate-950 border border-slate-800 rounded-2xl p-6 shadow-xl flex-1">
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
+                        <div>
+                            <h3 class="text-lg font-bold text-white flex items-center gap-2">
+                                <i class="fa-solid fa-award text-brand-gold"></i>
+                                Company Selection Score (CSS) Leaderboard
+                            </h3>
+                            <p class="text-slate-400 text-xs mt-1">Real-time ranked list of assessed assets based on customized weight matrices.</p>
+                        </div>
+                        <div class="flex items-center gap-2">
+                            <span class="text-xs text-slate-400">Sort Metric:</span>
+                            <span class="text-xs font-bold bg-brand-indigo/15 text-brand-indigo px-3 py-1 rounded-md border border-brand-indigo/20">CSS Score (Desc)</span>
+                        </div>
+                    </div>
+
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-left border-collapse">
+                            <thead>
+                                <tr class="border-b border-slate-800 text-slate-400 text-xs uppercase tracking-wider">
+                                    <th class="pb-3 pl-2">Rank</th>
+                                    <th class="pb-3">Company</th>
+                                    <th class="pb-3 hidden sm:table-cell">Sector</th>
+                                    <th class="pb-3 text-center">Base Score</th>
+                                    <th class="pb-3 text-center">Weighted CSS</th>
+                                    <th class="pb-3 text-right pr-2">Action</th>
+                                </tr>
+                            </thead>
+                            <tbody id="leaderboardBody" class="divide-y divide-slate-900 text-sm">
+                                <!-- Dynamic entries will render here -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- Quick Insight Charts Wrapper -->
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div class="bg-slate-950 border border-slate-800 rounded-2xl p-5 shadow-xl">
+                        <h4 class="text-xs font-bold text-slate-300 uppercase tracking-wider mb-4 flex items-center gap-1.5">
+                            <i class="fa-solid fa-chart-bar text-brand-emerald"></i> Score Comparison
+                        </h4>
+                        <div class="h-48 relative">
+                            <canvas id="barChartCanvas"></canvas>
+                        </div>
+                    </div>
+
+                    <div class="bg-slate-950 border border-slate-800 rounded-2xl p-5 shadow-xl">
+                        <h4 class="text-xs font-bold text-slate-300 uppercase tracking-wider mb-4 flex items-center gap-1.5">
+                            <i class="fa-solid fa-chart-pie text-brand-sky"></i> Score Profiles (Radar)
+                        </h4>
+                        <div class="h-48 relative flex items-center justify-center">
+                            <canvas id="radarChartCanvas"></canvas>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Spotlight & Detailed Analytics Hub -->
+        <section class="grid grid-cols-1 lg:grid-cols-12 gap-8" id="detailedWorkspace">
+            
+            <!-- Left Panel: Dynamic Stock Spotlight Dashboard -->
+            <div class="lg:col-span-7 bg-slate-950 border border-slate-800 rounded-2xl p-6 shadow-xl relative overflow-hidden flex flex-col justify-between">
+                <div class="absolute top-0 right-0 w-32 h-32 bg-slate-800/20 rounded-full blur-2xl pointer-events-none"></div>
+                
+                <div>
+                    <!-- Header with dynamically populated logo and details -->
+                    <div class="flex items-start justify-between border-b border-slate-800 pb-5 mb-5">
+                        <div class="flex items-center gap-4">
+                            <div class="w-14 h-14 rounded-xl bg-slate-900 border border-slate-800 flex items-center justify-center text-3xl shadow-lg shadow-black/30" id="spotlightIcon">
+                                💼
+                            </div>
+                            <div>
+                                <span class="text-[10px] font-extrabold tracking-widest text-brand-indigo uppercase px-2 py-0.5 rounded bg-brand-indigo/10 mb-1.5 inline-block" id="spotlightSector">
+                                    Information Technology
+                                </span>
+                                <h3 class="text-xl lg:text-2xl font-bold text-white tracking-tight" id="spotlightName">
+                                    Tata Consultancy Services
+                                </h3>
+                                <p class="text-xs text-slate-400 mt-0.5" id="spotlightFullName">TCS — Indian IT Services Bellwether</p>
+                            </div>
+                        </div>
+                        <div class="text-right">
+                            <span class="text-xs font-semibold text-slate-400 block">Calculated CSS</span>
+                            <span class="text-3xl font-black text-brand-gold glow-green tracking-tight" id="spotlightCssScore">
+                                92<span class="text-xs text-slate-400 font-medium">/100</span>
+                            </span>
+                        </div>
+                    </div>
+
+                    <!-- Attribute Progress Bars Breakdown -->
+                    <div class="mb-6">
+                        <h4 class="text-xs font-bold text-slate-300 uppercase tracking-wider mb-4">Attribute Rating Distribution</h4>
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-x-6 gap-y-3.5" id="spotlightScoresGrid">
+                            <!-- Populated Dynamically -->
+                        </div>
+                    </div>
+
+                    <!-- Custom Developments List -->
+                    <div class="mb-6">
+                        <h4 class="text-xs font-bold text-slate-300 uppercase tracking-wider mb-3 flex items-center gap-1.5">
+                            <i class="fa-solid fa-bolt text-brand-gold"></i> Key Developments & Triggers (Week Under Review)
+                        </h4>
+                        <div class="space-y-2" id="spotlightHighlights">
+                            <!-- Populated Dynamically -->
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Company Footnotes / Action Link -->
+                <div class="pt-4 border-t border-slate-800 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                    <span class="text-xs text-slate-500 italic flex items-center gap-1">
+                        <i class="fa-solid fa-circle-info"></i> Data normalized using absolute score out of 5 per metric.
+                    </span>
+                    <button class="text-xs font-bold bg-slate-900 hover:bg-slate-800 text-white border border-slate-800 hover:border-slate-700 px-4 py-2 rounded-xl flex items-center gap-1.5 transition-all self-end" onclick="scrollToTop()">
+                        Analyze Dynamic Rankings <i class="fa-solid fa-arrow-up-right-from-square"></i>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Right Panel: Educational Concept Hub & Interactive Cards -->
+            <div class="lg:col-span-5 flex flex-col justify-between bg-slate-950 border border-slate-800 rounded-2xl p-6 shadow-xl relative">
+                <div class="absolute bottom-0 right-0 w-48 h-48 bg-brand-emerald/5 rounded-full blur-2xl pointer-events-none"></div>
+                
+                <div>
+                    <div class="border-b border-slate-800 pb-5 mb-5">
+                        <span class="text-xs font-bold text-brand-indigo bg-brand-indigo/10 px-2.5 py-1 rounded-full uppercase tracking-wider mb-2 inline-block">FIC Classroom</span>
+                        <h3 class="text-lg lg:text-xl font-bold text-white flex items-center gap-2">
+                            <i class="fa-solid fa-graduation-cap text-brand-emerald"></i>
+                            Key Business & Learning Takeaways
+                        </h3>
+                        <p class="text-xs text-slate-400 mt-1">Essential finance concepts derived from the analyzed asset's behavior this week.</p>
+                    </div>
+
+                    <!-- Educational Takeaway Cards Stack -->
+                    <div class="space-y-4 max-h-[420px] overflow-y-auto pr-1" id="spotlightEducation">
+                        <!-- Populated Dynamically -->
+                    </div>
+                </div>
+
+                <!-- Educational Footer Advice -->
+                <div class="mt-6 pt-4 border-t border-slate-800">
+                    <div class="bg-slate-900/40 border border-slate-800 p-3.5 rounded-xl flex gap-3">
+                        <div class="text-brand-indigo text-lg mt-0.5"><i class="fa-solid fa-circle-exclamation"></i></div>
+                        <div class="text-xs text-slate-400 leading-relaxed">
+                            <strong>Note to Students:</strong> Use the CSS Weight Tuner to observe how prioritizing structural parameters (like <em>Educational Value</em> or <em>Sector Rotation</em>) over sheer market volatility redirects capital allocation targets.
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Methodology and Background Context -->
+        <section class="mt-8 bg-slate-950/40 border border-slate-800 rounded-2xl p-6">
+            <h3 class="text-sm font-bold text-slate-200 uppercase tracking-wider mb-4 flex items-center gap-2">
+                <i class="fa-solid fa-book-open text-brand-indigo"></i> Report Framework & Methodology
+            </h3>
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6 text-xs text-slate-400 leading-relaxed">
+                <div>
+                    <h4 class="text-xs font-extrabold text-white uppercase mb-2">CSS Scoring Engine</h4>
+                    <p>The Company Selection Score (CSS) is calculated by rating each company from 1-5 across six major variables. Weights are then applied relative to current thematic priorities before compiling rankings. Highly adaptable during macro pivots.</p>
+                </div>
+                <div>
+                    <h4 class="text-xs font-extrabold text-white uppercase mb-2">Primary Variables Defined</h4>
+                    <ul class="list-disc pl-4 space-y-1">
+                        <li><strong>Market Relevance:</strong> Closeness to critical market news/earnings.</li>
+                        <li><strong>Educational Value:</strong> Richness for classroom discussions (margins, M&As).</li>
+                        <li><strong>Financial Strength:</strong> Fundamental balance sheet & cash indicators.</li>
+                    </ul>
+                </div>
+                <div>
+                    <h4 class="text-xs font-extrabold text-white uppercase mb-2">Secondary Variables Defined</h4>
+                    <ul class="list-disc pl-4 space-y-1">
+                        <li><strong>Weekly Performance:</strong> Technical price actions & catalysts.</li>
+                        <li><strong>Public Information:</strong> Accessibility of disclosure papers.</li>
+                        <li><strong>Sector Rotation:</strong> Underrepresented sector optimization.</li>
+                    </ul>
+                </div>
+            </div>
+        </section>
+
+        <!-- Sources / Credits Disclaimer Footer -->
+        <footer class="mt-12 text-center text-[11px] text-slate-500 border-t border-slate-900 pt-8 max-w-2xl mx-auto space-y-3">
+            <p>
+                <strong>Sources Referenced:</strong> Business Standard (TCS Q1FY27), BusinessToday (HDFC Bank update), Antique Broking (Tata Steel tariff updates), pv magazine India, Alpha Spread, Zerodha In the Money.
+            </p>
+            <p>
+                Prepared for educational and presentation purposes by the <strong>Finance & Investment Cell (FIC)</strong>. This intelligence dashboard does not constitute commercial investment advice. Always verify filings directly at NSE/BSE.
+            </p>
+        </footer>
+    </main>
+
+    <script>
+        // Default Weights
+        const defaultWeights = {
+            relevance: 20,
+            education: 25,
+            strength: 15,
+            performance: 15,
+            info: 15,
+            rotation: 10
+        };
+
+        let currentWeights = { ...defaultWeights };
+
+        // Core Company Dataset mapped from the FIC PDF Report
+        const companiesData = [
+            {
+                id: "tcs",
+                name: "Tata Consultancy Services",
+                shortName: "TCS",
+                sector: "Information Technology",
+                icon: "💼",
+                scores: {
+                    relevance: 5,
+                    education: 5,
+                    strength: 4,
+                    performance: 4,
+                    info: 5,
+                    rotation: 4
+                },
+                highlights: [
+                    "Reported blowout Q1 FY27 results on 9 July—revenue up 13.9% YoY to ₹72,275 crore.",
+                    "TCV bookings hit stellar $9.5 billion, featuring a mega $800 million AI contract with SKF.",
+                    "Announced high-visibility expanded 20-year strategic collaboration framework with global giant ABB.",
+                    "Operating margin compressed slightly to 24.0% due to wage hike impacts; declared ₹12/share dividend."
+                ],
+                educationTakeaways: [
+                    {
+                        title: "Revenue vs. Margin Compression Trade-off",
+                        desc: "Shows how heavy salary revisions & major upfront infrastructure deployment can depress operating margins despite high topline growth."
+                    },
+                    {
+                        title: "TCV-to-Revenue Conversion Economics",
+                        desc: "How structural deal pipelines (like the SKF $800M AI transaction) transform long-term contract value into steady quarterly revenue run-rates."
+                    },
+                    {
+                        title: "Earnings Index Catalyst Transmission",
+                        desc: "A prime masterclass illustrating how a major bellwether earnings outperformance can single-handedly trigger recovery for index benchmarks."
+                    }
+                ],
+                summary: "India's premier software services provider acted as the anchor saving the broad index from heavy geopolitically-driven oil-shocks. Highly educational margin profile."
+            },
+            {
+                id: "premier",
+                name: "Premier Energies Ltd",
+                shortName: "Premier Energies",
+                sector: "Renewable Energy / Solar",
+                icon: "☀️",
+                scores: {
+                    relevance: 4,
+                    education: 4,
+                    strength: 4,
+                    performance: 5,
+                    info: 3,
+                    rotation: 5
+                },
+                highlights: [
+                    "Secured substantial order intake of ₹3,011 crore for 1,846 MW solar modules/cells.",
+                    "Sustaining aggressive capacity scale up targeting 11.1 GW modules / 10.6 GW cells by late 2026.",
+                    "Strong FY26 fiscal baseline with PAT jumping 61% YoY to ₹1,510 crore.",
+                    "Tailwinds supported directly by the Ministry's strict ALMM-2 domestic manufacturing mandates."
+                ],
+                educationTakeaways: [
+                    {
+                        title: "Order-Book-to-Revenue Run-rate",
+                        desc: "Analyzing forward capacity pipelines to estimate project commissioning timings and recognize revenue in high-growth infrastructure sectors."
+                    },
+                    {
+                        title: "Policy-Protected Domestic Moats",
+                        desc: "Understanding trade policy guardrails like ALMM-2 and their ability to shield local manufacturers from cheaper, massive imported solar modules."
+                    }
+                ],
+                summary: "A pure high-growth play benefitting from active infrastructure transition. Illustrates how public policies mold emerging industry margins."
+            },
+            {
+                id: "tatasteel",
+                name: "Tata Steel Ltd",
+                shortName: "Tata Steel",
+                sector: "Metals & Mining",
+                icon: "🏗️",
+                scores: {
+                    relevance: 4,
+                    education: 4,
+                    strength: 3,
+                    performance: 4,
+                    info: 4,
+                    rotation: 4
+                },
+                highlights: [
+                    "Announced massive capital expenditure layout of ₹20,000 crore dedicated entirely for FY27.",
+                    "Robust Q1 performance with domestic steel volumes scaling up 11% YoY to 5.82 million tons.",
+                    "Benefitted from extended domestic safeguard custom duties cushioning global import dumping impacts.",
+                    "Navigating prolonged operational delays at its specialized UK Green EAF restructuring projects."
+                ],
+                educationTakeaways: [
+                    {
+                        title: "Tariff-Protected Commodity Pricing",
+                        desc: "How state-level import protection policies (safeguard duties) generate solid support thresholds for national manufacturing volumes."
+                    },
+                    {
+                        title: "International Capital Restructuring Risks",
+                        desc: "Evaluating balance sheets during massive global transformation projects, particularly overseas transitions from traditional blast furnaces to green EAFs."
+                    }
+                ],
+                summary: "A robust structural metal player demonstrating resilience. Excellent study of capital expenditure risks, trade barriers, and international structural transitions."
+            },
+            {
+                id: "hdfc",
+                name: "HDFC Bank Ltd",
+                shortName: "HDFC Bank",
+                sector: "Private Sector Banking",
+                icon: "🏦",
+                scores: {
+                    relevance: 4,
+                    education: 4,
+                    strength: 4,
+                    performance: 3,
+                    info: 5,
+                    rotation: 2
+                },
+                highlights: [
+                    "Strong Q1 update showing deposits increasing 14.7% YoY alongside advances scaling up 12.4% YoY.",
+                    "Confirmed executive board gathering scheduled on 18 July to deliberate its historic 1:1 bonus share issue.",
+                    "Market sentiment is currently managing overhang from strict post-merger regulatory reserve guidelines.",
+                    "Sturdy underlying FY26 base with net profits registering positive ~9% YoY expansion."
+                ],
+                educationTakeaways: [
+                    {
+                        title: "Loan-to-Deposit Ratio (LDR) Pressures",
+                        desc: "Analyzing the delicate trade-off between aggressive deposit aggregation and loan disbursement speed to optimize interest spreads."
+                    },
+                    {
+                        title: "Bonus Share Accounting & Float Dynamics",
+                        desc: "Demystifying bonus issue cosmetics—understanding how split conversions affect equity capital base without altering net enterprise value."
+                    }
+                ],
+                summary: "The nation's largest private banking house is stabilizing after a massive merger. Perfect study for loan books, deposits, and capital markets mechanics."
+            },
+            {
+                id: "pnbhousing",
+                name: "PNB Housing Finance",
+                shortName: "PNB Housing",
+                sector: "Housing Finance (NBFC)",
+                icon: "🏠",
+                scores: {
+                    relevance: 3,
+                    education: 4,
+                    strength: 4,
+                    performance: 3,
+                    info: 4,
+                    rotation: 4
+                },
+                highlights: [
+                    "Riding secular Indian residential housing tailwinds with overall sales expanding 19% YoY.",
+                    "Marked quality improvement with gross non-performing assets (GNPA) dropping to a low 0.93%.",
+                    "Net return on equity (ROE) recorded at a resilient 12.7% backed by systematic retail expansions.",
+                    "Sustaining strong earnings margins with full-year PAT jumping up 18% YoY to ₹2,291 crore."
+                ],
+                educationTakeaways: [
+                    {
+                        title: "Credit Quality & Recovery Mechanics",
+                        desc: "Analyzing how structured non-banking institutions clean up bad loans (GNPA reduction to 0.93%) during strong property appreciation cycles."
+                    },
+                    {
+                        title: "Interest Spread Sensitivity in NBFCs",
+                        desc: "How changes in central monetary targets affect borrowing costs for housing aggregators and shift margins."
+                    }
+                ],
+                summary: "A retail-centric financier demonstrating substantial credit hygiene. Illustrates optimization of net interest margins (NIM) under stable rates."
+            }
+        ];
+
+        let selectedCompanyId = "tcs";
+        let barChart = null;
+        let radarChart = null;
+
+        // Initialize Chart.js visualizations
+        function initializeCharts() {
+            const barCtx = document.getElementById('barChartCanvas').getContext('2d');
+            const radarCtx = document.getElementById('radarChartCanvas').getContext('2d');
+
+            // Bar Chart Config
+            barChart = new Chart(barCtx, {
+                type: 'bar',
+                data: {
+                    labels: [],
+                    datasets: [{
+                        label: 'Weighted CSS Score',
+                        data: [],
+                        backgroundColor: 'rgba(99, 102, 241, 0.75)',
+                        borderColor: 'rgb(129, 140, 248)',
+                        borderWidth: 1.5,
+                        borderRadius: 6,
+                        hoverBackgroundColor: 'rgba(16, 185, 129, 0.8)'
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: { display: false }
+                    },
+                    scales: {
+                        x: {
+                            grid: { display: false },
+                            ticks: { color: '#94a3b8', font: { size: 10 } }
+                        },
+                        y: {
+                            min: 0,
+                            max: 100,
+                            grid: { color: '#1e293b' },
+                            ticks: { color: '#94a3b8', font: { size: 10 } }
+                        }
+                    }
+                }
+            });
+
+            // Radar Chart Config
+            radarChart = new Chart(radarCtx, {
+                type: 'radar',
+                data: {
+                    labels: ['Relevance', 'Education', 'Strength', 'Weekly Perf', 'Public Info', 'Sector Rot'],
+                    datasets: []
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: { display: false }
+                    },
+                    scales: {
+                        r: {
+                            angleLines: { color: '#1e293b' },
+                            grid: { color: '#1e293b' },
+                            pointLabels: { color: '#94a3b8', font: { size: 9 } },
+                            ticks: { display: false },
+                            suggestedMin: 1,
+                            suggestedMax: 5
+                        }
+                    }
+                }
+            });
+        }
+
+        // Compute and Normalize CSS Scores dynamically
+        function calculateCSS(company) {
+            // Get slider values
+            const sliderR = parseFloat(document.getElementById('slider-relevance').value);
+            const sliderE = parseFloat(document.getElementById('slider-education').value);
+            const sliderF = parseFloat(document.getElementById('slider-strength').value);
+            const sliderW = parseFloat(document.getElementById('slider-performance').value);
+            const sliderP = parseFloat(document.getElementById('slider-info').value);
+            const sliderS = parseFloat(document.getElementById('slider-rotation').value);
+
+            const totalSum = sliderR + sliderE + sliderF + sliderW + sliderP + sliderS;
+            
+            // Avoid divide by zero
+            const factor = totalSum === 0 ? 0 : (100 / totalSum);
+
+            // Update visible labels
+            document.getElementById('label-relevance').innerText = `${Math.round(sliderR * factor)}%`;
+            document.getElementById('label-education').innerText = `${Math.round(sliderE * factor)}%`;
+            document.getElementById('label-strength').innerText = `${Math.round(sliderF * factor)}%`;
+            document.getElementById('label-performance').innerText = `${Math.round(sliderW * factor)}%`;
+            document.getElementById('label-info').innerText = `${Math.round(sliderP * factor)}%`;
+            document.getElementById('label-rotation').innerText = `${Math.round(sliderS * factor)}%`;
+
+            // Calculated CSS out of 100
+            const scoreR = (company.scores.relevance / 5) * (sliderR * factor);
+            const scoreE = (company.scores.education / 5) * (sliderE * factor);
+            const scoreF = (company.scores.strength / 5) * (sliderF * factor);
+            const scoreW = (company.scores.performance / 5) * (sliderW * factor);
+            const scoreP = (company.scores.info / 5) * (sliderP * factor);
+            const scoreS = (company.scores.rotation / 5) * (sliderS * factor);
+
+            const finalCSS = scoreR + scoreE + scoreF + scoreW + scoreP + scoreS;
+            return Math.round(finalCSS * 10) / 10;
+        }
+
+        // Rerender Leaderboard and Charts
+        function updateDashboard() {
+            // Calculate scores for all
+            const calculatedList = companiesData.map(c => {
+                return {
+                    ...c,
+                    cssScore: calculateCSS(c)
+                };
+            });
+
+            // Sort descending
+            calculatedList.sort((a, b) => b.cssScore - a.cssScore);
+
+            // Render Table
+            const tbody = document.getElementById('leaderboardBody');
+            tbody.innerHTML = '';
+
+            calculatedList.forEach((company, index) => {
+                const rank = index + 1;
+                let rankBadge = '';
+                
+                if (rank === 1) rankBadge = '<span class="text-brand-gold text-lg"><i class="fa-solid fa-trophy"></i></span>';
+                else if (rank === 2) rankBadge = '<span class="text-slate-300 text-base"><i class="fa-solid fa-medal"></i></span>';
+                else if (rank === 3) rankBadge = '<span class="text-amber-600 text-sm"><i class="fa-solid fa-award"></i></span>';
+                else rankBadge = `<span class="text-slate-500 font-bold ml-1">${rank}</span>`;
+
+                const isSelected = company.id === selectedCompanyId;
+                const rowClass = isSelected 
+                    ? 'bg-slate-900 border-l-4 border-brand-indigo font-semibold' 
+                    : 'hover:bg-slate-900/40 cursor-pointer transition-colors';
+
+                const tr = document.createElement('tr');
+                tr.className = rowClass;
+                tr.setAttribute('onclick', `selectCompany('${company.id}')`);
+                tr.innerHTML = `
+                    <td class="py-3.5 pl-3">${rankBadge}</td>
+                    <td class="py-3.5 flex items-center gap-2">
+                        <span class="text-lg">${company.icon}</span>
+                        <div>
+                            <span class="text-white font-medium block leading-tight">${company.shortName}</span>
+                            <span class="text-[10px] text-slate-400 sm:hidden">${company.sector}</span>
+                        </div>
+                    </td>
+                    <td class="py-3.5 text-slate-300 hidden sm:table-cell text-xs">${company.sector}</td>
+                    <td class="py-3.5 text-center text-xs text-slate-400">
+                        ${Object.values(company.scores).reduce((a,b)=>a+b, 0)}/30
+                    </td>
+                    <td class="py-3.5 text-center">
+                        <div class="flex items-center justify-center gap-2">
+                            <span class="text-white font-bold text-sm">${company.cssScore}</span>
+                            <div class="w-12 bg-slate-800 h-1.5 rounded-full overflow-hidden hidden md:block">
+                                <div class="bg-brand-indigo h-full" style="width: ${company.cssScore}%"></div>
+                            </div>
+                        </div>
+                    </td>
+                    <td class="py-3.5 text-right pr-3">
+                        <button class="text-xs font-bold text-brand-indigo hover:text-white px-2.5 py-1 rounded bg-brand-indigo/10 hover:bg-brand-indigo transition-all">
+                            View
+                        </button>
+                    </td>
+                `;
+                tbody.appendChild(tr);
+            });
+
+            // Update Charts
+            barChart.data.labels = calculatedList.map(c => c.shortName);
+            barChart.data.datasets[0].data = calculatedList.map(c => c.cssScore);
+            barChart.update();
+
+            // Setup Radar Datasets for Top 3
+            radarChart.data.datasets = calculatedList.slice(0, 3).map((comp, idx) => {
+                const colors = [
+                    { fill: 'rgba(99, 102, 241, 0.2)', stroke: 'rgb(129, 140, 248)' }, // Indigo
+                    { fill: 'rgba(16, 185, 129, 0.15)', stroke: 'rgb(52, 211, 153)' }, // Emerald
+                    { fill: 'rgba(6, 182, 212, 0.15)', stroke: 'rgb(34, 211, 238)' }  // Sky Blue
+                ];
+                return {
+                    label: comp.shortName,
+                    data: [
+                        comp.scores.relevance,
+                        comp.scores.education,
+                        comp.scores.strength,
+                        comp.scores.performance,
+                        comp.scores.info,
+                        comp.scores.rotation
+                    ],
+                    backgroundColor: colors[idx].fill,
+                    borderColor: colors[idx].stroke,
+                    borderWidth: 1.5,
+                    pointBackgroundColor: colors[idx].stroke
+                };
+            });
+            radarChart.update();
+
+            // Refresh currently highlighted stock spotlights
+            renderSpotlight();
+        }
+
+        // Render currently highlighted company dashboard components
+        function selectCompany(companyId) {
+            selectedCompanyId = companyId;
+            updateDashboard();
+        }
+
+        function renderSpotlight() {
+            const company = companiesData.find(c => c.id === selectedCompanyId);
+            if (!company) return;
+
+            // Header Elements
+            document.getElementById('spotlightIcon').innerText = company.icon;
+            document.getElementById('spotlightName').innerText = company.name;
+            document.getElementById('spotlightSector').innerText = company.sector;
+            document.getElementById('spotlightFullName').innerText = company.summary;
+
+            // Recalculated Score label
+            const finalCss = calculateCSS(company);
+            document.getElementById('spotlightCssScore').innerHTML = `${finalCss}<span class="text-xs text-slate-400 font-medium">/100</span>`;
+
+            // Progress Bars Grid for variables
+            const scoreLabels = {
+                relevance: "Market Relevance",
+                education: "Educational Value",
+                strength: "Financial Strength",
+                performance: "Weekly Price Action",
+                info: "Public Disclosures",
+                rotation: "Sector Rotation"
+            };
+
+            const grid = document.getElementById('spotlightScoresGrid');
+            grid.innerHTML = '';
+            
+            Object.entries(company.scores).forEach(([key, rating]) => {
+                const pct = (rating / 5) * 100;
+                let barColor = 'bg-brand-indigo';
+                if (rating === 5) barColor = 'bg-brand-emerald';
+                else if (rating === 3) barColor = 'bg-brand-gold';
+
+                const barDiv = document.createElement('div');
+                barDiv.className = 'space-y-1';
+                barDiv.innerHTML = `
+                    <div class="flex justify-between text-xs">
+                        <span class="text-slate-400">${scoreLabels[key]}</span>
+                        <span class="text-slate-200 font-bold">${rating}/5</span>
+                    </div>
+                    <div class="h-2 bg-slate-900 rounded-full overflow-hidden border border-slate-800">
+                        <div class="${barColor} h-full" style="width: ${pct}%"></div>
+                    </div>
+                `;
+                grid.appendChild(barDiv);
+            });
+
+            // Highlights
+            const hlgList = document.getElementById('spotlightHighlights');
+            hlgList.innerHTML = '';
+            company.highlights.forEach(highlight => {
+                const li = document.createElement('div');
+                li.className = 'flex gap-3 bg-slate-900/50 border border-slate-800/80 p-3 rounded-xl hover:border-slate-700/60 transition-colors';
+                li.innerHTML = `
+                    <div class="text-brand-indigo text-xs mt-0.5"><i class="fa-solid fa-circle text-[8px]"></i></div>
+                    <p class="text-xs text-slate-300 leading-relaxed">${highlight}</p>
+                `;
+                hlgList.appendChild(li);
+            });
+
+            // Educational Concept cards
+            const eduList = document.getElementById('spotlightEducation');
+            eduList.innerHTML = '';
+            company.educationTakeaways.forEach(takeaway => {
+                const card = document.createElement('div');
+                card.className = 'bg-slate-900/60 hover:bg-slate-900 border border-slate-800 hover:border-brand-indigo/30 p-4 rounded-xl transition-all shadow-sm';
+                card.innerHTML = `
+                    <div class="flex items-center gap-2 mb-1.5">
+                        <span class="text-brand-emerald text-sm"><i class="fa-solid fa-graduation-cap"></i></span>
+                        <h4 class="text-xs font-bold text-white uppercase tracking-wider">${takeaway.title}</h4>
+                    </div>
+                    <p class="text-xs text-slate-400 leading-relaxed">${takeaway.desc}</p>
+                `;
+                eduList.appendChild(card);
+            });
+        }
+
+        // Scroll to spotlight container anchor
+        function scrollToTop() {
+            window.scrollTo({ top: 350, behavior: 'smooth' });
+        }
+
+        // Global Event Attachments and startup scripts
+        window.onload = function() {
+            initializeCharts();
+            updateDashboard();
+
+            // Slider Event listeners
+            const sliders = document.querySelectorAll('input[type="range"]');
+            sliders.forEach(slider => {
+                slider.addEventListener('input', () => {
+                    updateDashboard();
+                });
+            });
+
+            // Reset Button
+            document.getElementById('resetWeightsBtn').addEventListener('click', () => {
+                Object.entries(defaultWeights).forEach(([key, val]) => {
+                    document.getElementById(`slider-${key}`).value = val;
+                });
+                updateDashboard();
+            });
+
+            // Theme toggle implementation (Simulated dark mode)
+            let isLight = false;
+            document.getElementById('themeToggle').addEventListener('click', () => {
+                isLight = !isLight;
+                const html = document.querySelector('html');
+                const themeIcon = document.querySelector('#themeToggle i');
+                
+                if (isLight) {
+                    html.classList.remove('dark');
+                    themeIcon.className = "fa-solid fa-sun";
+                    document.body.style.backgroundColor = "#f1f5f9";
+                    document.body.style.color = "#0f172a";
+                    // Dynamic styling changes for Light Mode
+                    document.querySelectorAll('.bg-slate-950').forEach(el => el.classList.add('bg-white', 'border-slate-200'));
+                    document.querySelectorAll('.bg-slate-950').forEach(el => el.classList.remove('bg-slate-950', 'border-slate-800'));
+                } else {
+                    html.classList.add('dark');
+                    themeIcon.className = "fa-solid fa-moon";
+                    document.body.style.backgroundColor = "#0b1329";
+                    document.body.style.color = "#f8fafc";
+                    document.querySelectorAll('.bg-white').forEach(el => el.classList.add('bg-slate-950', 'border-slate-800'));
+                    document.querySelectorAll('.bg-white').forEach(el => el.classList.remove('bg-white', 'border-slate-200'));
+                }
+            });
+        };
+    </script>
+</body>
+</html>
